@@ -11,10 +11,16 @@ const _wordToDigit = <String, String>{
   'nine': '9',
 };
 
+final _punctuationRegExp = RegExp(r'^([^a-zA-Z0-9]*)(.+?)([^a-zA-Z0-9]*)$');
+final _singleDigitRegExp = RegExp(r'^\d$');
+
 /// Converts spoken digit words to their numeric representation.
+/// Handles punctuation attached to words (e.g. "one," → "1")
+/// and already-numeric single digits (e.g. "3" stays in the sequence).
 ///
 /// Examples:
 ///   "one one" → "11"
+///   "One, two, 3" → "123"
 ///   "five five" → "55"
 ///   "two two two two" → "2222"
 ///   "hello one two three world" → "hello 123 world"
@@ -24,9 +30,14 @@ String normalizeDigitWords(String text) {
   bool inDigitSequence = false;
 
   for (final word in words) {
-    final digit = _wordToDigit[word.toLowerCase()];
-    if (digit != null) {
-      buffer.write(digit);
+    final match = _punctuationRegExp.firstMatch(word);
+    final core = match != null ? match.group(2)! : word;
+
+    final digit = _wordToDigit[core.toLowerCase()];
+    final isRawDigit = _singleDigitRegExp.hasMatch(core);
+
+    if (digit != null || isRawDigit) {
+      buffer.write(digit ?? core);
       inDigitSequence = true;
     } else {
       if (inDigitSequence) {
