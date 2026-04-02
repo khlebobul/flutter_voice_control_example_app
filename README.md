@@ -48,6 +48,15 @@ final result = _recognizer!.getResult(_stream!);
 final text = _normalizeRecognizedText(result.text);
 ```
 
+### Repeated Digit Recognition
+
+The recognizer uses `blankPenalty: 2.0` to improve recognition of repeated words such as spoken digit sequences. A post-processing step converts spoken digit words into numbers:
+
+```dart
+// "one one" → "11", "five five" → "55", "two two two two" → "2222"
+t = normalizeDigitWords(t);
+```
+
 ## Voice Command System
 
 ### Command Registration

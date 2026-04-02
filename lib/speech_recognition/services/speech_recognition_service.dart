@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
+import '../utils/digit_normalizer.dart';
 import '../utils/utils.dart';
 import '../utils/speech_models.dart';
 import 'permission_service.dart';
@@ -75,6 +76,7 @@ class SpeechRecognitionService {
     final config = sherpa_onnx.OnlineRecognizerConfig(
       model: modelConfig,
       ruleFsts: '',
+      blankPenalty: 2.0,
     );
 
     return sherpa_onnx.OnlineRecognizer(config);
@@ -234,6 +236,8 @@ class SpeechRecognitionService {
     t = t.replaceAll(RegExp(r'\s{2,}'), ' ');
     // Trim
     t = t.trim();
+    // Convert spoken digit words to numbers (e.g. "one one" → "11")
+    t = normalizeDigitWords(t);
     return t;
   }
 
