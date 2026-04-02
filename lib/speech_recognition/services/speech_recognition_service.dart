@@ -75,6 +75,7 @@ class SpeechRecognitionService {
     final config = sherpa_onnx.OnlineRecognizerConfig(
       model: modelConfig,
       ruleFsts: '',
+      blankPenalty: 2.0,
     );
 
     return sherpa_onnx.OnlineRecognizer(config);
